@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL, RISC-V binutils, pytest
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghdl binutils-riscv64-unknown-elf python3-pytest
+      - name: Assembler unit tests (cross-checked against GNU as)
+        run: python3 -m pytest tests -q
+      - name: Run all test programs on the core (GHDL)
+        run: python3 tools/run_tests.py
+      - name: Design files are VHDL-93 clean (what Quartus Lite needs)
+        run: |
+          mkdir -p build93 && cd build93
+          for f in rtl/rv32i_pkg.vhd rtl/prog_init_pkg.vhd rtl/rv32i_core.vhd rtl/ram_be.vhd \
+                   rtl/rv32i_soc.vhd boards/de10lite/hex7seg.vhd boards/de10lite/de10lite_rv32i_top.vhd; do
+            ghdl -a --std=93c ../$f
+          done
+          ghdl -e --std=93c de10lite_rv32i_top
