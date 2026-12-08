@@ -55,7 +55,13 @@ def main():
         print(f"{'PASS' if ok else 'FAIL'}  {p.stem:<10} {line.split('):')[-1].strip()}")
         failed += not ok
     if not args:                       # board demo (program from prog_init_pkg)
-        r = sh(["ghdl", "-r", "--std=08", "tb_demo", "--ieee-asserts=disable-at-0"])
+        # same program as the board, with a 64x shorter delay loop for simulation
+        src = (ROOT / "demo" / "blinky.S").read_text()
+        src = src.replace(".equ DELAY_SHIFT, 18", ".equ DELAY_SHIFT, 12")
+        demo_hex = BUILD / "blinky_sim.hex"
+        demo_hex.write_text("".join(f"{w:08x}\n" for w in rvasm.assemble(src)))
+        r = sh(["ghdl", "-r", "--std=08", "tb_demo", f"-gPROG={demo_hex}",
+                "--ieee-asserts=disable-at-0"])
         ok = "PASS" in r.stdout and r.returncode == 0
         print(f"{'PASS' if ok else 'FAIL'}  {'demo':<10} blinky.S on the SoC, SW=0")
         failed += not ok

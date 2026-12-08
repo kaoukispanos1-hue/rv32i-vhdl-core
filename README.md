@@ -101,7 +101,7 @@ PASS  demo       blinky.S on the SoC, SW=0
    KEY0 resets. LEDR9 stays on if the core traps.
 
 Write your own program, assemble it with `--vhdl rtl/prog_init_pkg.vhd`, recompile.
-(`tb_demo` expects the blinky program, so regenerate with blinky before running CI.)
+(`tb_demo` assembles `demo/blinky.S` itself, so the tests pass whatever program is in `prog_init_pkg.vhd`.)
 
 ## Design notes
 

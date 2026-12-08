@@ -1,12 +1,15 @@
 -------------------------------------------------------------------------------
--- tb_demo.vhd : runs demo/blinky.S (from prog_init_pkg) with SW = 0 and checks
+-- tb_demo.vhd : runs demo/blinky.S (hex file PROG, assembled by run_tests.py with a
+-- shorter delay) with SW = 0 and checks
 -- that the light walks 1 -> 2 -> ... -> 0x200 and then turns around.
 -------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity tb_demo is end entity;
+entity tb_demo is
+  generic ( PROG : string := "" );
+end entity;
 
 architecture sim of tb_demo is
   signal clk : std_logic := '0';
@@ -18,6 +21,7 @@ architecture sim of tb_demo is
 begin
   clk <= not clk after 10 ns when not done;
   dut : entity work.rv32i_soc
+    generic map (INIT_FILE => PROG)
     port map (clk => clk, rst => rst, sw => (others => '0'), leds => leds,
               hex_value => hexv, tohost => open, tohost_valid => open, trap => trap);
   process

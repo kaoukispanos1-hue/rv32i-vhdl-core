@@ -3,6 +3,11 @@
 .equ LEDS,   0x10000000
 .equ HEX,    0x10000004
 .equ SWITCH, 0x10000010
+# The delay loop below is 2 instructions x 3 clocks = 6 clocks per iteration.
+# DELAY_SHIFT = 18: (SW+1) * 2^18 iterations * 6 clocks / 50 MHz = 31 ms per LED
+# step with SW = 0. (tools/run_tests.py assembles a copy with a shift of 12 so the
+# simulation stays short.)
+.equ DELAY_SHIFT, 18
     li   s0, LEDS
     li   s1, HEX
     li   s2, SWITCH
@@ -14,7 +19,7 @@ loop:
     sw   s5, 0(s1)
     lw   t0, 0(s2)           # switches
     addi t0, t0, 1
-    slli t0, t0, 12          # delay = (sw+1) * 4096 iterations
+    slli t0, t0, DELAY_SHIFT # delay = (sw+1) << DELAY_SHIFT iterations
 delay:
     addi t0, t0, -1
     bnez t0, delay
